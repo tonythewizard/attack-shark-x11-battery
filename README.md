@@ -1,199 +1,202 @@
-# Attack Shark X11 — Battery Tray & Dashboard
+<p align="center">
+  <img src="assets/attack_shark_x11.png" alt="Attack Shark X11 shark-fin logo" width="120" />
+</p>
 
-A native Windows and Linux tray application that displays the battery
-level of the **Attack Shark X11** wireless mouse. It reads the native HID
-reports directly and does not replace the device driver.
+<h1 align="center">Attack Shark X11 Battery Monitor — v1.1.1</h1>
 
-![Dashboard themes](themes-preview.png)
+<p align="center">
+  <strong>Direct USB HID battery telemetry, a live system tray, and a four-theme Qt dashboard for Windows and Linux.</strong>
+</p>
 
-## Highlights
+<p align="center">
+  <a href="https://github.com/tonythewizard/attack-shark-x11-battery/releases/latest"><img src="https://img.shields.io/github/v/release/tonythewizard/attack-shark-x11-battery?label=latest%20release" alt="Latest release" /></a>
+  <a href="https://github.com/tonythewizard/attack-shark-x11-battery/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/tonythewizard/attack-shark-x11-battery/test.yml?label=tests" alt="Tests workflow status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB.svg" alt="Python 3.10 or later" />
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-2ea44f.svg" alt="Windows and Linux" />
+  <img src="https://img.shields.io/badge/USB-direct%20HID-00599C.svg" alt="Direct USB HID" />
+  <img src="https://img.shields.io/badge/PySide6-Qt%20tray-41CD52.svg" alt="PySide6 Qt system tray" />
+  <img src="https://img.shields.io/badge/dashboard-4%20themes-8250DF.svg" alt="Four dashboard themes" />
+</p>
 
-- Dynamic shark-fin icon in the system tray. Double-clicking it opens or focuses the dashboard.
-- Clickable live battery entry in the tray menu; update checks are available from the dashboard footer.
-- The same live icon is used in the dashboard header, window title bar, and
-  taskbar window.
-- Neutral **Connected** status during normal use; **Low battery** appears only
-  when the configured threshold is reached.
-- Animated **Loading device...** state while the first mouse status is read.
-- Four fully rendered PySide6 dashboard themes: **Minimal Dark**, **Tech Blue**, **Modern Glass**, and **Compact Pro**. Each theme has its own layout, palette, antialiased gauge, and chart treatment; the choice is stored locally and restored on the next launch.
-- Battery history chart with `1h`, `6h`, `24h`, `7d`, and `All` ranges.
-- Estimated remaining time and battery-use rate once enough history exists.
-- Desktop notifications when the battery reaches 20%, 10%, and 5%; each alert can repeat after the battery rises above that level and drains again.
-- Optional launch at startup, disabled by default.
-- Single-instance behavior: opening the app again brings up the existing
-  dashboard instead of creating another tray icon.
-- Automatic update checks through GitHub Releases.
-- All history and settings remain local to the computer.
+<p align="center">
+  <img src="screenshot.png" alt="Minimal Dark dashboard showing battery percentage, runtime estimate, drain rate, and history" width="920" />
+</p>
 
-## Windows installation
+---
 
-Download **`AttackSharkX11-Setup-1.1.1.exe`** from the latest GitHub Release and
-run it. Python is not required.
+### Why Attack Shark X11 Battery Monitor?
 
-The installer:
+**Attack Shark X11 Battery Monitor** reads the wireless receiver’s HID input reports in a background thread and presents the device-reported battery level in a **PySide6/Qt** tray and dashboard. The dashboard adds local history and a remaining-time estimate so you can see both the current charge and how quickly it is falling.
 
-- installs the standalone application for the current user;
-- creates a Start Menu entry;
-- offers a desktop shortcut, selected by default;
-- offers **Launch at Windows startup**, not selected by default;
-- adds a normal entry to Windows **Installed apps** for uninstallation.
+#### 1. Direct USB HID Telemetry
 
-The current release is unsigned. Windows SmartScreen may therefore show an
-*Unknown publisher* warning until the project builds reputation or a code-signing
-certificate is added.
+- **Wireless report decoding** reads receiver `1d57:fa60` and accepts reports beginning with `03 55 40 01` whose fifth byte is a percentage from 0 to 100. On Linux, the monitor uses `hidraw` to leave the kernel mouse input driver attached.
+- **Connection handling** keeps the last valid percentage when a transient HID read failure clears and the receiver remains enumerated. If the receiver is waiting for its first report, move the mouse to wake it.
+- **Wired charging detection** shows **Charging** when USB device `1d57:fa55` is detected and the wireless receiver is absent. Battery percentage comes from the wireless receiver.
 
-## Using the application
+#### 2. System Tray, Alerts & Release Checks
 
-The app starts in the tray. Double-click the fin icon, click the live battery
-entry, or choose **Dashboard** to open the window. Closing the window returns it
-to the tray; choose **Quit** from the tray menu to stop it.
+- **Live shark-fin icon** reflects battery and connection state. Double-click it, select the battery entry, or choose **Dashboard** to open the window. Closing the dashboard returns it to the tray when available. Choose **Quit** from the tray menu to exit.
+- **Single instance and optional login launch** let a second launch bring the existing dashboard forward. Enable **Launch at login** in the footer to start monitoring at sign-in.
+- **Low-battery notifications** use 20%, 10%, and 5% milestones. Each alert can fire again after the battery rises above its milestone and drains back to it.
+- **GitHub release checks** run in the background at launch when the last successful check is at least 24 hours old. The dashboard footer also offers a manual check and links to the release when a newer version is available.
 
-Use the **Theme** selector in the upper-right corner of the dashboard to switch
-between Minimal Dark, Tech Blue, Modern Glass, and Compact Pro.
+#### 3. Battery History, Estimates & Themes
 
-When the wireless dongle is detected but the mouse has not emitted a battery
-report yet, move the mouse to wake it. Over the USB cable the app can detect that
-the mouse is charging, but the percentage is not available from that device ID.
+- **History chart** offers `1h`, `6h`, `24h`, `7d`, and `All` views of locally recorded battery samples.
+- **Drain rate and remaining time** use a least-squares fit over wireless readings from the most recent hour. Estimates require at least ten minutes of sample history and a measurable decline.
+- **Four persistent Qt themes** change the layout, palette, gauge, and chart styling live. The selected theme is restored at the next launch.
 
+---
 
-## Dashboard themes
+### Screenshots & Themes
 
-The four themes are built with PySide6/Qt and change the layout as well as the color palette while keeping the same battery data and controls. Circular gauges and charts are painted with antialiasing, so they remain sharp at Windows display scaling levels. Theme changes are applied live without restarting the app. Each profile also has a translucent atmospheric background made from layered glows, ribbons, subtle texture, and theme-specific geometry.
+<p align="center">
+  <img src="themes-preview.png" alt="Overview of all four dashboard themes" width="920" />
+  <br />
+  <em>Dashboard previews with sample battery history.</em>
+</p>
 
 | Minimal Dark | Tech Blue |
-| --- | --- |
-| ![Minimal Dark](screenshot-minimal_dark.png) | ![Tech Blue](screenshot-tech_blue.png) |
-| Modern Glass | Compact Pro |
-| ![Modern Glass](screenshot-modern_glass.png) | ![Compact Pro](screenshot-compact_pro.png) |
+| :---: | :---: |
+| <img src="screenshot-minimal_dark.png" alt="Minimal Dark dashboard" width="460" /> | <img src="screenshot-tech_blue.png" alt="Tech Blue dashboard" width="460" /> |
+| *Large percentage readout and green history chart.* | *Blue circular gauge and telemetry cards.* |
+| **Modern Glass** | **Compact Pro** |
+| <img src="screenshot-modern_glass.png" alt="Modern Glass dashboard" width="460" /> | <img src="screenshot-compact_pro.png" alt="Compact Pro dashboard" width="460" /> |
+| *Side-by-side gauge and chart with warm accents.* | *Compact status row above a full-width violet chart.* |
 
-## Data locations
+---
 
-On Windows:
-
-```text
-%LOCALAPPDATA%\AttackSharkX11\history.csv
-%LOCALAPPDATA%\AttackSharkX11\settings.json
-%LOCALAPPDATA%\AttackSharkX11\error.log
-```
-
-On Linux:
+### Architecture & Core Components
 
 ```text
-~/.local/share/AttackSharkX11/
+[ X11 USB receiver / wired mouse ]
+               |
+               v
+[ hidapi + device state ] ---> [ CLI: --once / --watch / --check ]
+               |
+               v
+[ Background monitor ] -----> [ Local CSV history ]
+               |
+          Qt signals
+               |
+               v
+[ Qt tray + dashboard ] <---- [ Local settings ]
+               ^
+               |
+[ Background GitHub release check ]
 ```
 
-## Linux installation
+| Component | Path | Purpose |
+| :--- | :--- | :--- |
+| **HID and application core** | [`app.py`](src/attack_shark_x11/app.py) | Discovers USB devices, parses reports, records history, computes telemetry, and manages the tray, alerts, and release checks. |
+| **Qt dashboard** | [`ui_qt.py`](src/attack_shark_x11/ui_qt.py) | Implements the theme layouts, gauges, history chart, and dashboard controls. |
+| **Entry points** | [`pyproject.toml`](pyproject.toml), [`__main__.py`](src/attack_shark_x11/__main__.py), [`asx11_battery.py`](asx11_battery.py) | Defines the installed launcher, Python module entry point, and direct checkout launcher. |
+| **Linux integration** | [Desktop entry](packaging/linux/attack-shark-x11.desktop), [udev rule](packaging/linux/70-attack-shark-x11.rules) | Adds an application-menu launcher and receiver access for the active desktop session. |
+| **Windows packaging** | [PyInstaller spec](packaging/windows/AttackSharkX11.spec), [Inno Setup config](packaging/windows/AttackSharkX11.iss) | Bundles the Python and Qt runtime into a windowed application and packages it as a per-user installer. |
+| **Tests and release automation** | [Core tests](tests/test_core.py), [Qt tests](tests/test_ui_qt.py), [Test workflow](.github/workflows/test.yml), [Release workflow](.github/workflows/build-release.yml) | Covers report parsing, transient read failures, telemetry calculations, theme rendering, and tray activation. Builds the Windows installer and SHA-256 checksum. |
 
-The repository keeps full Linux support. From a source checkout:
+#### Platform Capabilities & USB HID Support
 
-```bash
-./scripts/install_linux.sh
-```
+| Platform | Wireless receiver `1d57:fa60` | Wired USB `1d57:fa55` | Desktop integration |
+| :--- | :--- | :--- | :--- |
+| **Windows 10/11** | Battery percentage via `hidapi` | Charging status only | Qt system tray, per-user startup setting, and prebuilt 64-bit installer |
+| **Linux** | Battery percentage via `hidraw` with device permissions | Charging status only | Qt system tray where available, dashboard on launch otherwise, and XDG autostart |
+| **macOS** | Unverified | Unverified | No macOS package or CI coverage |
 
-This creates an isolated virtual environment, installs the application, and
-adds a desktop entry. Remove it with:
+The HID report format is based on the [Attack Shark X11 driver reverse-engineering project](https://github.com/HarukaYamamoto0/attack-shark-x11-driver).
 
-```bash
-./scripts/uninstall_linux.sh
-```
+---
 
-Linux requires Python 3, the platform libraries required by PySide6/Qt, and the native libraries needed by `hidapi`. On Debian or Ubuntu, install the common Qt runtime libraries before running the installer:
+### Quick Start & Installation
+
+#### Prebuilt Windows Installer
+
+Download **`AttackSharkX11-Setup-1.1.1.exe`** from [GitHub Releases](https://github.com/tonythewizard/attack-shark-x11-battery/releases/latest) and run it. The installer includes Python and Qt, adds a Start Menu entry, and offers a desktop shortcut and optional launch at startup. The release includes a companion `.sha256` file.
+
+#### Run from Source
+
+The package requires **Python 3.10 or later**. The Windows installer build uses **Python 3.12**. Run the following commands from the repository root.
+
+**Linux**
+
+Install the Qt runtime packages for your distribution. On Debian or Ubuntu:
 
 ```bash
 sudo apt install python3 python3-venv libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+attack-shark-x11
+```
+
+For application-menu integration, run the [Linux installer](scripts/install_linux.sh), then install the runtime dependencies into its managed environment:
+
+```bash
 ./scripts/install_linux.sh
+"${XDG_DATA_HOME:-$HOME/.local/share}/AttackSharkX11/venv/bin/python" -m pip install -r requirements.txt
 ```
 
-The app needs permission to read the wireless dongle's HID interface. If the dashboard says **Unavailable**, or `attack-shark-x11 --check` reports `HID access: FAILED`, install the included udev rule and reconnect the dongle:
+The [Linux uninstaller](scripts/uninstall_linux.sh) removes the launcher, autostart entry, and local application data.
 
-```bash
-sudo ./scripts/install_udev.sh
-```
-
-The rule grants access to the logged-in desktop session. On systems without `systemd-udevd` or logind, configure an equivalent local udev rule for USB ID `1d57:fa60` and grant access to your user. The dashboard remains usable on desktop environments without a system tray; it opens directly instead.
-
-## Command-line tools
-
-From a source checkout:
-
-```bash
-python asx11_battery.py --once
-python asx11_battery.py --watch
-python asx11_battery.py --check
-python asx11_battery.py --debug
-```
-
-## Running from source
-
-Use Python 3.12 and an isolated environment:
+**Windows PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m pytest
-python asx11_battery.py --debug
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe asx11_battery.py
 ```
 
-The application now uses **PySide6/Qt** for the dashboard and system tray; `pystray` and Tkinter are no longer required.
+#### Linux HID Permissions
 
-## Building the Windows installer
+If diagnostics report **HID access: FAILED**, install the bundled [udev rule](packaging/linux/70-attack-shark-x11.rules), then unplug and reconnect the receiver.
 
-Requirements:
+```bash
+sudo ./scripts/install_udev.sh
+attack-shark-x11 --check
+```
 
-- Windows 10 or 11, 64-bit;
-- Python 3.12;
-- Inno Setup 6.
+The rule applies `uaccess` to the receiver’s hidraw and USB device nodes for the active desktop session.
 
-Run:
+#### CLI Options
+
+Use `python asx11_battery.py --help` from the checkout with your virtual environment’s Python.
+
+| Option | Behavior |
+| :--- | :--- |
+| `--once` | Reads one wireless battery report, records the sample, and exits. |
+| `--json` | Outputs a successful `--once` reading as a JSON object with a `percentage` field. |
+| `--timeout SECONDS` | Sets the report wait for `--once`. Defaults to 8 seconds. |
+| `--watch` | Streams battery readings and connection states to the console. |
+| `--check` | Reports dependencies, HID backend, device detection and access, and local data paths. |
+| `--debug` | Starts the GUI with console diagnostics. |
+| `--threshold PERCENT` | Sets the GUI’s **Low battery** status threshold. Defaults to 20%. |
+| `--make-ico PATH`, `--make-png PATH` | Writes the shark-fin icon in the selected format and exits. |
+
+The app stores `history.csv`, `settings.json`, and `error.log` under `%LOCALAPPDATA%\AttackSharkX11` on Windows and `${XDG_DATA_HOME:-$HOME/.local/share}/AttackSharkX11` on Linux.
+
+#### Run Tests & Build the Windows Installer
+
+With the virtual environment active, install the development dependencies and run the test suite. CI runs the same suite on Windows and Linux with Python 3.10 and 3.12.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+On 64-bit Windows with Python 3.12 and Inno Setup 6, run the [Windows build script](scripts/build_windows.ps1) from PowerShell:
 
 ```powershell
 ./scripts/build_windows.ps1
 ```
 
-The script runs the tests, bundles the PySide6/Qt runtime in an optimized PyInstaller `onedir` application,
-and wraps it in one downloadable installer:
+The script generates the icon assets, runs the tests, bundles the app with PyInstaller, and writes the installer to `dist/installer/AttackSharkX11-Setup-1.1.1.exe`. The [release workflow](.github/workflows/build-release.yml) uploads the installer and checksum as workflow artifacts and publishes both to the matching GitHub Release on a `v*` tag build.
 
-```text
-dist/installer/AttackSharkX11-Setup-1.1.1.exe
-```
+---
 
-The installed application uses multiple internal files for faster startup and
-more predictable antivirus behavior, while users download only the single
-installer executable.
+### License
 
-## GitHub Actions and Releases
+[MIT License](LICENSE)
 
-The repository includes two workflows:
-
-- `test.yml` installs the complete development dependencies and tests the Qt UI and core logic on Windows and Linux with Python 3.10 and 3.12;
-- `build-release.yml` uses a hosted Windows runner to test the project, bundle the application with PyInstaller, build the Inno Setup installer, and generate a SHA-256 checksum.
-
-A manual run from **Actions → Build Windows installer → Run workflow** creates a downloadable workflow artifact. Pushing a version tag also creates or updates the matching GitHub Release and attaches the installer and checksum automatically:
-
-```bash
-git tag v1.1.1
-git push origin v1.1.1
-```
-
-The published asset is:
-
-```text
-AttackSharkX11-Setup-1.1.1.exe
-```
-
-## Technical notes
-
-Wireless reports use the signature:
-
-```text
-03 55 40 01 <battery percentage>
-```
-
-The protocol information is based on the reverse-engineering work in
-[HarukaYamamoto0/attack-shark-x11-driver](https://github.com/HarukaYamamoto0/attack-shark-x11-driver).
-This project is not affiliated with Attack Shark.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+Copyright (c) 2026 Antonio (github.com/tonythewizard)
